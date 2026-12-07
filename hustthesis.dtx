@@ -1270,7 +1270,7 @@
 				stix, bonum, dejavu, pagella, schola, termes, xits, none,
 			}
 			{ \tl_gset_eq:NN \g_@@_font_math_tl \l_keys_choice_tl },
-		math-font .initial:n = xits,
+		math-font .initial:n = { xits },
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2225,7 +2225,7 @@
 			{
 				\tl_gset_eq:NN \g_@@_info_degree_tl \l_keys_choice_tl
 			},
-		degree .default:n = { academic },
+		degree .initial:n = { academic },
 		degree* .tl_gset:N = \g_@@_info_degree_en_tl,
 %    \end{macrocode}
 % \end{macro}
@@ -2258,6 +2258,12 @@
 % 论文提交日期。
 %    \begin{macrocode}
 		date .code:n = { \@@_set_date:n { #1 } },
+		date .initial:n =
+			{
+				\int_use:N \c_sys_year_int -
+				\int_use:N \c_sys_month_int -
+				\int_use:N \c_sys_day_int
+			},
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2273,6 +2279,7 @@
 %    \begin{macrocode}
 		student-id .tl_gset:N = \g_@@_info_student_id_tl,
 		school-id .tl_gset:N = \g_@@_info_school_id_tl,
+		school-id .initial:n = { 10487 },
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2280,6 +2287,7 @@
 % 密级。
 %    \begin{macrocode}
 		secret .tl_gset:N = \g_@@_info_secret_tl,
+		secret .initial:n = { },
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2289,6 +2297,16 @@
 		committee .code:n =
 			{
 				\seq_gset_from_clist:Nn \g_@@_info_committee_seq { #1 }
+			},
+		committee .initial:n =
+			{
+				{ &~&~ },
+				{ &~&~ },
+				{ &~&~ },
+				{ &~&~ },
+				{ &~&~ },
+				{ &~&~ },
+				{ &~&~ },
 			},
 %    \end{macrocode}
 % \end{macro}
@@ -3113,7 +3131,7 @@
       {
         \keys_set:nn { ctex } { tocdepth = \tl_use:N \l_keys_choice_tl }
       },
-    toc-depth .initial:n = section,
+    toc-depth .initial:n = { section },
   }
 %    \end{macrocode}
 % \end{macro}
@@ -3368,7 +3386,8 @@
 %    \begin{macrocode}
 						\tl_if_eq:NnT \l_tmpa_tl { date }
 							{ \tl_gset_eq:NN \g_@@_info_date_en_tl \g_@@_anonymous_text_tl }
-						\tl_if_eq:NnF \l_tmpa_tl { degree }
+						\tl_if_eq:NnTF \l_tmpa_tl { degree }
+							{ \tl_gclear:N \g_@@_info_degree_tl }
 							{
 								\tl_if_exist:cT { g_@@_info_ \l_tmpa_tl _tl }
 									{
@@ -3376,6 +3395,8 @@
 											\g_@@_anonymous_text_tl
 									}
 							}
+						\tl_if_eq:NnT \l_tmpa_tl { committee }
+							{ \seq_gclear:N \g_@@_info_committee_seq }
 					}
 					{
 						\str_if_eq:nnF {#1} { decl }
@@ -3422,35 +3443,6 @@
 %    \end{macrocode}
 % \end{macro}
 % \end{macro}
-%
-% 文档类初始设置。学校代码默认为 \opt{10487}。
-%    \begin{macrocode}
-\keys_set_known:nn { hust }
-	{
-		info =
-			{
-				degree = { academic },
-				secret = ,
-				school-id = { 10487 },
-				date =
-					{
-						\int_use:N \c_sys_year_int -
-						\int_use:N \c_sys_month_int -
-						\int_use:N \c_sys_day_int
-					},
-				committee =
-					{
-						{ &~&~ },
-						{ &~&~ },
-						{ &~&~ },
-						{ &~&~ },
-						{ &~&~ },
-						{ &~&~ },
-						{ &~&~ },
-					}
-			}
-	}
-%    \end{macrocode}
 %
 % \begin{macro}{\hustsetup}
 % 用户设置接口。
