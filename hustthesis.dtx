@@ -1345,15 +1345,8 @@
 %
 % \section{全局样式}
 %
-% 隐藏盲审模式下需要隐藏的内容。
-%    \begin{macrocode}
-\clist_map_inline:Nn \g_@@_anonymous_clist
-	{
-		\tl_gset_eq:cN { g_@@_name_ #1 _tl } \c_empty_tl
-	}
-%    \end{macrocode}
-%
 % \subsection{页面布局}
+%
 % 利用 \pkg{geometry} 宏包设置纸张大小、页面边距以及页眉高度。
 %    \begin{macrocode}
 \geometry
@@ -3458,8 +3451,8 @@
 %<def-m>      { 硕士学位论文 },
 %<def-d>      { 博士学位论文 },
 %<*def-m>
-		{ academic } { the~ Master~ Degree~ in } { 学术型 },
-		{ professional } { the~ Professional~ Master~ Degree~ in }  { 专业型 },
+		{ academic } { the~ Master~ Degree~ in~ } { 学术型 },
+		{ professional } { the~ Professional~ Master~ Degree~ in~ }  { 专业型 },
 		{ author } { Candidate } { 学\hfill 位\hfill 申\hfill 请\hfill 人 },
 %</def-m>
 %<*def-d>
