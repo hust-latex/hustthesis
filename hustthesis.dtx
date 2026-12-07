@@ -255,6 +255,7 @@
 % \changes{v2.0.0}{2024-10-01}{使用 \LaTeX3 语法重构}
 % \changes{v2.0.0}{2024-10-01}{使用 \cls{useclass} 实现文档类“自举”}
 % \changes{v2.1.0}{2026-03-06}{使用 \pkg{hustvisual}生成校名，不再依赖PDF文件}
+% \changes{v2.1.1}{2026-12-07}{修复盲审模式，支持配置隐藏的信息、页面和环境，以及封面占位文本}
 %
 % \hustsetup {
 %   info =
@@ -547,7 +548,7 @@
 %     \item[\opt{true}] 开启盲审模式
 %   \end{arguments}
 %   \key{anonymous} 选项用于设置是否开启盲审模式。
-%   盲审模式下，\key{anonymous-list} 中的所有信息均会被隐藏。
+%   盲审模式下，\key{anonymous-list} 中的信息、环境和页面均会被隐藏。
 % \end{function}
 %
 % \begin{function}[rEXP, module=option/]{anonymous-list}
@@ -555,11 +556,58 @@
 %     \key{anonymous-list} = \marg{盲审模式隐藏条目列表},
 %   \end{syntax}
 %  \key{anonymous-list} 选项用于设置在开启盲审模式下需要隐藏的条目。
-%  \marg{匿名条目列表} 是一组由半角（英文）逗号隔开的选项列表。
-%  |info/| 下键值对键名的连接符（|-|）需手动替换为下划线（|_|），
-%  星号（|*|）需手动替换为|_en|。
-%  默认值为 \texttt{\{author, student_id, supervisor, author_en, supervisor_en\}}。
+%  列表由半角（英文）逗号分隔，可包含 |info/| 下的键名、页面名
+%  （见表~\ref{tab:anonymous-list}），或在导言区结束前已定义的正文环境名
+%  （如 |acknowledgements|）。
+%  被隐藏的页面和环境不输出占位文本；
+%  环境正文须可作为普通的 \LaTeX{} 参数读取，不支持逐字抄录内容。
+%  自定义列表会替换默认列表。请使用表~\ref{tab:anonymous-list} 中的键名；
+%  信息键不接受旧式下划线别名。
 % \end{function}
+%
+% \begin{function}[rEXP, module=option/]{anonymous-text}
+%   \begin{syntax}
+%     \key{anonymous-text} = \marg{盲审模式占位文本},
+%   \end{syntax}
+%  指定盲审模式下隐藏的信息在封面上的占位文本，默认留空。
+%  例如，下列设置隐藏中英文作者姓名，并省略答辩委员会页、声明页和致谢：
+%  \begin{latexcode}
+%  \documentclass[anonymous,
+%    anonymous-list={author,author*,committee,decl,acknowledgements},
+%    anonymous-text={■■■}]{hustthesis}
+%  \end{latexcode}
+% \end{function}
+%
+% \begin{longtable}{llc}
+%     \caption{盲审列表的可配置条目}\label{tab:anonymous-list}\\
+%     \toprule
+%     条目 & 隐藏内容 & 默认隐藏 \\
+%     \midrule
+%     \endfirsthead
+%     \toprule
+%     条目 & 隐藏内容 & 默认隐藏 \\
+%     \midrule
+%     \endhead
+%     \bottomrule
+%     \endfoot
+%     \texttt{title}, \texttt{title*} & 中英文论文题目 & 否 \\
+%     \texttt{degree}, \texttt{degree*} & 学位类型、英文学科 & 否 \\
+%     \texttt{author}, \texttt{author*} & 中英文作者姓名 & 是 \\
+%     \texttt{major}, \texttt{major*} & 中英文专业名称 & 否 \\
+%     \texttt{supervisor}, \texttt{supervisor*} & 中英文导师姓名 & 是 \\
+%     \texttt{date} & 中英文提交日期 & 否 \\
+%     \texttt{clc} & 分类号 & 否 \\
+%     \texttt{student-id} & 学号 & 是 \\
+%     \texttt{school-id} & 学校代码 & 否 \\
+%     \texttt{secret} & 密级 & 否 \\
+%     \midrule
+%     \texttt{title-zh}, \texttt{title-en} & 中英文封面页 & 否 \\
+%     \texttt{committee} & 答辩委员会页 & 是 \\
+%     \texttt{decl} & 声明页 & 是 \\
+%     \texttt{acknowledgements} & 致谢环境 & 是 \\
+%     \midrule
+%     其他正文环境名 & 对应环境及其内容 & 否 \\
+% \end{longtable}
 %
 % \section{文档信息设置}
 %
