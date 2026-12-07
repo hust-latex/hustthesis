@@ -940,10 +940,12 @@
 %    \end{macrocode}
 % \end{variable}
 %
-% \begin{variable}{\g_@@_anonymous_clist}
-% 盲审模式需要隐藏的内容。
+% \begin{variable}{\g_@@_anonymous_clist,\g_@@_anonymous_env_clist,\g_@@_anonymous_text_tl}
+% 盲审模式需要隐藏的条目、环境和占位文本。
 %    \begin{macrocode}
 \clist_new:N \g_@@_anonymous_clist
+\clist_new:N \g_@@_anonymous_env_clist
+\tl_new:N \g_@@_anonymous_text_tl
 %    \end{macrocode}
 % \end{variable}
 %
@@ -1180,9 +1182,22 @@
 % \end{macro}
 %
 % \begin{macro}[module=option/]{anonymous-list}
-% 在开启盲审模式下需要隐藏的内容。其中连接符（|-|）需替换为下划线（|_|），星号（|*|）需替换为|_en|。
+% 在开启盲审模式下需要隐藏的内容。
 %    \begin{macrocode}
 		anonymous-list .clist_gset:N = \g_@@_anonymous_clist,
+		anonymous-list .initial:n =
+			{
+				author, student-id, supervisor, author*, supervisor*,
+				committee, decl, acknowledgements,
+			},
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}[module=option/]{anonymous-text}
+% 用于替换被隐藏的封面信息。
+%    \begin{macrocode}
+		anonymous-text .tl_gset:N = \g_@@_anonymous_text_tl,
+		anonymous-text .value_required:n = true,
 %    \end{macrocode}
 % \end{macro}
 %
@@ -2061,7 +2076,7 @@
 % 声明中文封面信息。
 %    \begin{macrocode}
 \tl_new:N \g_@@_info_title_tl
-\tl_new:N \g_@@_info_degree_type_tl
+\tl_new:N \g_@@_info_degree_tl
 \tl_new:N \g_@@_info_author_tl
 \tl_new:N \g_@@_info_major_tl
 \tl_new:N \g_@@_info_supervisor_tl
@@ -2536,20 +2551,26 @@
 	{
 		content =
 			{
-				（
-				\c_@@_name_academic_zh_tl
-				\tl_if_eq:NnTF \g_@@_info_degree_tl { academic }
-					{ \c_@@_checkbox_tl }
-					{ \c_@@_emptybox_tl }
-				\skip_horizontal:n { 2.5 em }
-				\c_@@_name_professional_zh_tl
-				\tl_if_eq:NnTF \g_@@_info_degree_tl { professional }
-					{ \c_@@_checkbox_tl }
-					{ \c_@@_emptybox_tl }
-				）
+				\tl_if_empty:NTF \g_@@_info_degree_tl
+					{ \g_@@_anonymous_text_tl }
+					{ \@@_title_zh_degree: }
 			},
 		format = { \zihao { -3 } \c_@@_name_degree_font_tl },
 		bottom-skip = 1.5 cm,
+	}
+\cs_new:Npn \@@_title_zh_degree:
+	{
+		（
+		\c_@@_name_academic_zh_tl
+		\tl_if_eq:NnTF \g_@@_info_degree_tl { academic }
+			{ \c_@@_checkbox_tl }
+			{ \c_@@_emptybox_tl }
+		\skip_horizontal:n { 2.5 em }
+		\c_@@_name_professional_zh_tl
+		\tl_if_eq:NnTF \g_@@_info_degree_tl { professional }
+			{ \c_@@_checkbox_tl }
+			{ \c_@@_emptybox_tl }
+		）
 	}
 %    \end{macrocode}
 % \end{macro}
@@ -2602,9 +2623,13 @@
 		content =
 			{
 				\c_@@_name_type_en_tl
-				\tl_if_eq:NnTF \g_@@_info_degree_tl { academic }
-					{ \c_@@_name_academic_en_tl }
-					{ \c_@@_name_professional_en_tl }
+				\tl_if_empty:NTF \g_@@_info_degree_tl
+					{ \c_space_tl \g_@@_anonymous_text_tl \c_space_tl }
+					{
+						\tl_if_eq:NnTF \g_@@_info_degree_tl { academic }
+							{ \c_@@_name_academic_en_tl }
+							{ \c_@@_name_professional_en_tl }
+					}
 				\g_@@_info_degree_en_tl
 			},
 		format =
@@ -2888,7 +2913,7 @@
 	}
 \DeclareDocumentCommand \makezhtitle { }
 	{
-		\UseInstance { hust / page } { title zh }
+		\@@_use_title_page:nn { title-zh } { title zh }
 	}
 %    \end{macrocode}
 % \end{macro}
@@ -2903,7 +2928,7 @@
 	}
 \DeclareDocumentCommand \makeentitle { }
 	{
-		\UseInstance { hust / page } { title en }
+		\@@_use_title_page:nn { title-en } { title en }
 	}
 %    \end{macrocode}
 % \end{macro}
@@ -2917,7 +2942,7 @@
 	}
 \DeclareDocumentCommand \makecommittee { }
 	{
-		\UseInstance { hust / page } { committee }
+		\@@_use_title_page:nn { committee } { committee }
 	}
 %    \end{macrocode}
 % \end{macro}
@@ -2940,7 +2965,22 @@
 	}
 \DeclareDocumentCommand \makedecl { }
 	{
-		\UseInstance { hust / page } { decl }
+		\@@_use_title_page:nn { decl } { decl }
+	}
+%    \end{macrocode}
+% \end{macro}
+%
+% \begin{macro}{\@@_use_title_page:nn}
+% 盲审时省略列表中指定的页面。两个参数分别是公开条目名和内部页面实例名。
+%    \begin{macrocode}
+\cs_new_protected:Npn \@@_use_title_page:nn #1#2
+	{
+		\bool_if:NTF \g_@@_anonymous_bool
+			{
+				\clist_if_in:NnF \g_@@_anonymous_clist {#1}
+					{ \UseInstance { hust / page } {#2} }
+			}
+			{ \UseInstance { hust / page } {#2} }
 	}
 %    \end{macrocode}
 % \end{macro}
@@ -3221,9 +3261,7 @@
 % \begin{environment}{acknowledgements}
 %    \begin{macrocode}
 \NewDocumentEnvironment { acknowledgements } { }
-	{
-		\chapter**{致\hspace{1em}谢}
-	}
+	{ \chapter**{致\hspace{1em}谢} }
 	{ }
 %    \end{macrocode}
 % \end{environment}
@@ -3269,13 +3307,78 @@
 %
 % \section{用户接口}
 %
+% \begin{macro}{\@@_setup_keys:nn}
+% 将需要隐藏的信息键归入匿名组，阻止用户设置覆盖封面的占位文本。
+% 其余条目在导言区结束后按环境名查找，以支持用户在导言区定义的环境。
+%    \begin{macrocode}
+\bool_if:NTF \g_@@_anonymous_bool
+	{
+		\clist_map_inline:Nn \g_@@_anonymous_clist
+			{
+				\keys_if_exist:nnTF { hust / info } {#1}
+					{
+						\keys_define:nn { hust / info }
+							{ #1 .groups:n = { anonymous } }
+%    \end{macrocode}
+% 公开键名不变；只转换用于查找内部变量的名称。
+%    \begin{macrocode}
+						\tl_set:Nn \l_tmpa_tl {#1}
+						\regex_replace_once:nnN { \* \Z } { _en } \l_tmpa_tl
+						\regex_replace_all:nnN { - } { _ } \l_tmpa_tl
+%    \end{macrocode}
+% 中英文提交日期共用一个键；学位类型由封面组件单独遮盖。
+%    \begin{macrocode}
+						\tl_if_eq:NnT \l_tmpa_tl { date }
+							{ \tl_gset_eq:NN \g_@@_info_date_en_tl \g_@@_anonymous_text_tl }
+						\tl_if_eq:NnF \l_tmpa_tl { degree }
+							{
+								\tl_if_exist:cT { g_@@_info_ \l_tmpa_tl _tl }
+									{
+										\tl_gset_eq:cN { g_@@_info_ \l_tmpa_tl _tl }
+											\g_@@_anonymous_text_tl
+									}
+							}
+					}
+					{
+						\str_if_eq:nnF {#1} { decl }
+							{ \clist_gput_right:Nn \g_@@_anonymous_env_clist {#1} }
+					}
+			}
+		\AddToHook { begindocument/end }
+			{
+				\clist_map_inline:Nn \g_@@_anonymous_env_clist
+					{
+						\str_if_eq:nnF {#1} { document }
+							{
+%    \end{macrocode}
+% 使用 |+b| 收集并丢弃环境正文，不执行其中的命令。
+%    \begin{macrocode}
+								\cs_if_exist:cT { end#1 }
+									{ \RenewDocumentEnvironment {#1} { +b } { } { } }
+							}
+					}
+			}
+		\cs_if_exist:NTF \keys_set_exclude_groups:nnn
+			{
+				\cs_new_protected:Npn \@@_setup_keys:nn #1#2
+					{ \keys_set_exclude_groups:nnn {#1} { anonymous } {#2} }
+			}
+			{
+				\cs_new_protected:Npn \@@_setup_keys:nn #1#2
+					{ \keys_set_filter:nnn {#1} { anonymous } {#2} }
+			}
+	}
+	{ \cs_new_eq:NN \@@_setup_keys:nn \keys_set:nn }
+%    \end{macrocode}
+% \end{macro}
+%
 % \begin{macro}[module=info/]{info/}
 % \begin{macro}[module=style/]{style/}
-% 定义元（meta）键值对。
+% 将用户设置分发到文档信息和样式模块。
 %    \begin{macrocode}
 \keys_define:nn { hust }
 	{
-		info .meta:nn = { hust / info } {#1},
+		info .code:n = { \@@_setup_keys:nn { hust / info } {#1} },
 		style .meta:nn = { hust / style } {#1}
 	}
 %    \end{macrocode}
@@ -3297,11 +3400,6 @@
 						\int_use:N \c_sys_month_int -
 						\int_use:N \c_sys_day_int
 					},
-				anonymous-list =
-					{
-						author, student_id, supervisor,
-						author_en, supervisor_en,
-					},
 				committee =
 					{
 						{ &~&~ },
@@ -3321,7 +3419,7 @@
 % \changes{v2.0.0}{2025-02-11}{实现统一用户接口配置选项}
 %    \begin{macrocode}
 \NewDocumentCommand \hustsetup { m }
-	{ \keys_set:nn { hust } {#1} }
+	{ \@@_setup_keys:nn { hust } {#1} }
 %    \end{macrocode}
 % \end{macro}
 %
