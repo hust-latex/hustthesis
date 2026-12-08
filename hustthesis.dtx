@@ -1320,6 +1320,22 @@
 \LoadClass { ctexbook }
 %    \end{macrocode}
 %
+% 登记大初号。新版 \pkg{ctex} 将字号写入临时表，需以已载入的字号表为基础，
+% 并将登记结果写回，保留原有字号体系。
+%    \begin{macrocode}
+\cs_if_exist:NTF \ctex_save_font_size:nn
+	{
+		\group_begin:
+		\prop_set_eq:NN \l__ctex_font_size_temp_prop \c__ctex_font_size_prop
+		\seq_set_eq:NN \l__ctex_font_size_temp_seq \c__ctex_font_size_seq
+		\ctex_save_font_size:nn { a } { 45 bp }
+		\prop_gset_eq:NN \c__ctex_font_size_prop \l__ctex_font_size_temp_prop
+		\seq_gset_eq:NN \c__ctex_font_size_seq \l__ctex_font_size_temp_seq
+		\group_end:
+	}
+	{ \__ctex_save_font_size:nn { a } { 45 bp } }
+%    \end{macrocode}
+%
 % 其中 \pkg{utfsym} 宏包不依赖外部字体，使用 \TikZ{} 宏包绘制 |U+2610|:~☐，|U+2611|:~☑，|U+1F5F9|:~\usym{1F5F9} 等符号。
 %    \begin{macrocode}
 \RequirePackage
@@ -2502,9 +2518,8 @@
 % \end{macro}
 %
 % \begin{macro}[int, module=hust/component/]{title zh/type}
-% 学位级别。
+% 学位级别，使用大初号（45 bp）。
 %    \begin{macrocode}
-\__ctex_save_font_size:nn { a } { 45 bp } % 大初号
 \@@_declare_component_instance:nnn { title zh } { type }
 	{
 		content = { \c_@@_name_type_zh_tl },

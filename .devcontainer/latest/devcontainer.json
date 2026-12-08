@@ -1,0 +1,11 @@
+{
+	"name": "TeX Live (Latest)",
+	"build": {
+		"dockerfile": "../Dockerfile",
+		"context": "..",
+		"args": {
+			"TEXLIVE_TAG": "latest-full"
+		}
+	},
+	"postCreateCommand": "git config --global --add safe.directory \"$PWD\""
+}

@@ -36,3 +36,13 @@ jobs:
             echo "Error: PDF is empty"
             exit 1
           fi
+      - name: Upload check logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: check-logs-${{ matrix.texlive }}
+          if-no-files-found: ignore
+          path: |
+            ${{ vars.PACKAGE_NAME }}.log
+            build/doc/*.log
+            build/unpacked/*.log
