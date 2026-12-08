@@ -434,7 +434,12 @@
 % 本示例包含了较长的一段文档类核心命令和环境，
 % 更多进阶用法请参考后续小节。
 % \begin{latexcode}[emph={[1]hustsetup}]
-%   \documentclass[type=doctor]{hustthesis} % 博士学位论文: doctor, 硕士学位论文: master
+%   \documentclass[
+%     type=doctor, % 博士学位论文: doctor, 硕士学位论文: master
+%     anonymous=false, % 是否启用盲审模式, true: 启用, false: 不启用
+%    anonymous-list={author,student-id,supervisor,author*,supervisor*,committee,decl,acknowledgements}, % 盲审模式下隐藏的信息列表
+%    anonymous-text={■■■}, % 盲审模式下隐藏的信息占位文本
+%   ]{hustthesis}
 %   \hustsetup { % 设置之间一定不能有空行
 %     info =
 %       {
@@ -545,30 +550,12 @@
 %   \begin{syntax}
 %     \key{anonymous-list} = \marg{盲审模式隐藏条目列表},
 %   \end{syntax}
-%  \key{anonymous-list} 选项用于设置在开启盲审模式下需要隐藏的条目。
-%  列表由半角（英文）逗号分隔，可包含 |info/| 下的键名、页面名
-%  （见表~\ref{tab:anonymous-list}），或在导言区结束前已定义的正文环境名
-%  （如 |acknowledgements|）。
-%  被隐藏的页面和环境不输出占位文本；
-%  环境正文须可作为普通的 \LaTeX{} 参数读取，不支持逐字抄录内容。
-%  自定义列表会替换默认列表。请使用表~\ref{tab:anonymous-list} 中的键名；
-%  信息键不接受旧式下划线别名。
-% \end{function}
-%
-% \begin{function}[rEXP, module=option/, added=2026-12-07]{anonymous-text}
-%   \begin{syntax}
-%     \key{anonymous-text} = \marg{盲审模式占位文本},
-%   \end{syntax}
-%  指定盲审模式下隐藏的信息在封面上的占位文本，默认留空。
-%  例如，下列设置隐藏中英文作者姓名，并省略答辩委员会页、声明页和致谢：
-%   \begin{latexcode}
-%   \documentclass[
-%     anonymous,
-%     anonymous-list={author,author*,committee,decl,acknowledgements},
-%     anonymous-text={■■■},
-%     % anonymous-text={\#\#\#\#},
-%   ]{hustthesis}
-%   \end{latexcode}
+%   \key{anonymous-list} 选项用于设置在开启盲审模式下需要隐藏的条目。
+%   列表由半角（英文）逗号分隔，可包含 \ref{sec:info} 节 \key[info] 下的键名、\ref{sec:content} 节的页面名等
+%   （详见表~\ref{tab:anonymous-list}），
+%   或在导言区结束前已定义的正文环境名
+%   （如 |acknowledgements|）。
+%   自定义列表会完整替换默认列表。
 % \end{function}
 %
 % \begin{longtable}{llc}
@@ -583,26 +570,42 @@
 %     \endhead
 %     \bottomrule
 %     \endfoot
-%     \texttt{title}, \texttt{title*} & 中英文论文题目 & 否 \\
-%     \texttt{degree}, \texttt{degree*} & 学位类型、英文学科 & 否 \\
-%     \texttt{author}, \texttt{author*} & \textsf{中英文作者姓名} & \textsf{是} \\
-%     \texttt{major}, \texttt{major*} & 中英文专业名称 & 否 \\
-%     \texttt{supervisor}, \texttt{supervisor*} & \textsf{中英文导师姓名} & \textsf{是} \\
-%     \texttt{date} & 中英文提交日期 & 否 \\
-%     \texttt{clc} & 分类号 & 否 \\
-%     \texttt{student-id} & \textsf{学号} & \textsf{是} \\
-%     \texttt{school-id} & 学校代码 & 否 \\
-%     \texttt{secret} & 密级 & 否 \\
+%     \opt{title}, \opt{title*} & 中英文论文题目 & 否 \\
+%     \opt{degree}, \opt{degree*} & 学位类型、英文学科 & 否 \\
+%     \opt*{author}, \opt*{author*} & \opt*{中英文作者姓名} & \opt*{是} \\
+%     \opt{major}, \opt{major*} & 中英文专业名称 & 否 \\
+%     \opt*{supervisor}, \opt*{supervisor*} & \opt*{中英文导师姓名} & \opt*{是} \\
+%     \opt{date} & 中英文提交日期 & 否 \\
+%     \opt{clc} & 分类号 & 否 \\
+%     \opt*{student-id} & \opt*{学号} & \opt*{是} \\
+%     \opt{school-id} & 学校代码 & 否 \\
+%     \opt{secret} & 密级 & 否 \\
 %     \midrule
-%     \texttt{title-zh}, \texttt{title-en} & 中英文封面页 & 否 \\
-%     \texttt{committee} & \textsf{答辩委员会页} & \textsf{是} \\
-%     \texttt{decl} & \textsf{声明页} & \textsf{是} \\
-%     \texttt{acknowledgements} & \textsf{致谢环境} & \textsf{是} \\
+%     \opt{title-zh}, \opt{title-en} & 中英文封面页 & 否 \\
+%     \opt*{committee} & \opt*{答辩委员会页} & \opt*{是} \\
+%     \opt*{decl} & \opt*{声明页} & \opt*{是} \\
+%     \opt*{acknowledgements} & \opt*{致谢环境} & \opt*{是} \\
 %     \midrule
-%     其他正文环境名 & 对应环境及其内容 & 否 \\
+%     \opt{其他正文环境名} & 对应环境及其内容 & 否 \\
 % \end{longtable}
 %
-% \section{文档信息设置}
+% \begin{function}[rEXP, module=option/, added=2026-12-07]{anonymous-text}
+%   \begin{syntax}
+%     \key{anonymous-text} = \marg{盲审模式占位文本},
+%   \end{syntax}
+%   指定盲审模式下隐藏的信息在封面上的占位文本，默认留空。
+%   例如，下列设置隐藏中英文作者姓名，并省略答辩委员会页、声明页和致谢：
+%   \begin{latexcode}
+%   \documentclass[
+%     anonymous,
+%     anonymous-list={author,author*,committee,decl,acknowledgements},
+%     anonymous-text={■■■},
+%     % anonymous-text={\#\#\#\#},
+%   ]{hustthesis}
+%   \end{latexcode}
+% \end{function}
+%
+% \section{文档信息设置\label{sec:info}}
 %
 % 本节介绍的文档信息设置选项只可在 \tn{hustsetup} 命令的\marg{键值列表}中使用，
 % 主要用于封面和扉页的标题、作者等信息的输出。
@@ -742,7 +745,7 @@
 %   设置目录深度。
 % \end{function}
 %
-% \section{内容编写}
+% \section{内容编写\label{sec:content}}
 %
 % 以下内容须在 |\begin{document}| 和 |\end{document}| 之间编写。
 %
@@ -4202,7 +4205,7 @@
 % \subsection{文档层命令}
 %<@@=hustdoc>
 %
-% \begin{macro}{\PrintEnvName}
+% \begin{macro}[int]{\PrintEnvName}
 % 将过长的环境名限制在边注宽度内。
 %    \begin{macrocode}
 \cs_new_eq:NN \@@_print_env_name:n \PrintEnvName
@@ -4279,7 +4282,7 @@
 %
 % \subsection{文档样式}
 %
-% \begin{environment}{bashecode, latexcode}
+% \begin{environment}{bashcode, latexcode}
 %    \begin{macrocode}
 \lstdefinestyle{style@base}
 	{
@@ -4318,7 +4321,7 @@
 		emphstyle = [2]\color{green},
 		emphstyle = [3]\bfseries\color{yellow}
 	}
-\lstnewenvironment{bashecode}[1][]{%
+\lstnewenvironment{bashcode}[1][]{%
 	\lstset{style=style@bash, #1}}{}
 \lstnewenvironment{latexcode}[1][]{%
 	\lstset{style=style@latex, #1}}{}
