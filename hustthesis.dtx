@@ -245,7 +245,6 @@
 % \changes{v2.0.0}{2024-10-01}{使用 \LaTeX3 语法重构}
 % \changes{v2.0.0}{2024-10-01}{使用 \cls{useclass} 实现文档类“自举”}
 % \changes{v2.1.0}{2026-03-06}{使用 \pkg{hustvisual}生成校名，不再依赖PDF文件}
-% \changes{v2.1.1}{2026-12-07}{修复盲审模式，支持配置隐藏的信息、页面和环境，以及封面占位文本}
 %
 % \hustsetup {
 %   info =
@@ -541,7 +540,7 @@
 %   盲审模式下，\key{anonymous-list} 中的信息、环境和页面均会被隐藏。
 % \end{function}
 %
-% \begin{function}[rEXP, module=option/]{anonymous-list}
+% \begin{function}[rEXP, module=option/, updated=2026-12-07]{anonymous-list}
 %   \begin{syntax}
 %     \key{anonymous-list} = \marg{盲审模式隐藏条目列表},
 %   \end{syntax}
@@ -555,7 +554,7 @@
 %  信息键不接受旧式下划线别名。
 % \end{function}
 %
-% \begin{function}[rEXP, module=option/]{anonymous-text}
+% \begin{function}[rEXP, module=option/, added=2026-12-07]{anonymous-text}
 %   \begin{syntax}
 %     \key{anonymous-text} = \marg{盲审模式占位文本},
 %   \end{syntax}
@@ -1221,6 +1220,7 @@
 %
 % \begin{macro}[module=option/]{anonymous-list}
 % 在开启盲审模式下需要隐藏的内容。
+%   \changes{v2.1.1}{2026-12-07}{支持指定盲审模式下隐藏的信息、页面和正文环境}
 %    \begin{macrocode}
 		anonymous-list .clist_gset:N = \g_@@_anonymous_clist,
 		anonymous-list .initial:n =
@@ -1233,6 +1233,7 @@
 %
 % \begin{macro}[module=option/]{anonymous-text}
 % 用于替换被隐藏的封面信息。
+%   \changes{v2.1.1}{2026-12-07}{支持设置盲审模式下封面信息的占位文本}
 %    \begin{macrocode}
 		anonymous-text .tl_gset:N = \g_@@_anonymous_text_tl,
 		anonymous-text .value_required:n = true,
