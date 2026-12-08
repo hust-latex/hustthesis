@@ -113,6 +113,7 @@
 \let\maketitle=\maketitleold
 \usepackage{\jobname-doc}
 \usepackage{mdframed}
+\geometry{marginparwidth=2.4cm}
 \begin{filecontents}[overwrite]{\jobname.bib}
 @online{huang2024useclass,
 	title = {The useclass.sty Package: Load Classes as Packages},
@@ -560,40 +561,43 @@
 %   \end{syntax}
 %  指定盲审模式下隐藏的信息在封面上的占位文本，默认留空。
 %  例如，下列设置隐藏中英文作者姓名，并省略答辩委员会页、声明页和致谢：
-%  \begin{latexcode}
-%  \documentclass[anonymous,
-%    anonymous-list={author,author*,committee,decl,acknowledgements},
-%    anonymous-text={■■■}]{hustthesis}
-%  \end{latexcode}
+%   \begin{latexcode}
+%   \documentclass[
+%     anonymous,
+%     anonymous-list={author,author*,committee,decl,acknowledgements},
+%     anonymous-text={■■■},
+%     % anonymous-text={\#\#\#\#},
+%   ]{hustthesis}
+%   \end{latexcode}
 % \end{function}
 %
 % \begin{longtable}{llc}
 %     \caption{盲审列表的可配置条目}\label{tab:anonymous-list}\\
 %     \toprule
-%     条目 & 隐藏内容 & 默认隐藏 \\
+%     \textsf{条目} & \textsf{隐藏内容} & \textsf{默认隐藏} \\
 %     \midrule
 %     \endfirsthead
 %     \toprule
-%     条目 & 隐藏内容 & 默认隐藏 \\
+%     \textsf{条目} & \textsf{隐藏内容} & \textsf{默认隐藏} \\
 %     \midrule
 %     \endhead
 %     \bottomrule
 %     \endfoot
 %     \texttt{title}, \texttt{title*} & 中英文论文题目 & 否 \\
 %     \texttt{degree}, \texttt{degree*} & 学位类型、英文学科 & 否 \\
-%     \texttt{author}, \texttt{author*} & 中英文作者姓名 & 是 \\
+%     \texttt{author}, \texttt{author*} & \textsf{中英文作者姓名} & \textsf{是} \\
 %     \texttt{major}, \texttt{major*} & 中英文专业名称 & 否 \\
-%     \texttt{supervisor}, \texttt{supervisor*} & 中英文导师姓名 & 是 \\
+%     \texttt{supervisor}, \texttt{supervisor*} & \textsf{中英文导师姓名} & \textsf{是} \\
 %     \texttt{date} & 中英文提交日期 & 否 \\
 %     \texttt{clc} & 分类号 & 否 \\
-%     \texttt{student-id} & 学号 & 是 \\
+%     \texttt{student-id} & \textsf{学号} & \textsf{是} \\
 %     \texttt{school-id} & 学校代码 & 否 \\
 %     \texttt{secret} & 密级 & 否 \\
 %     \midrule
 %     \texttt{title-zh}, \texttt{title-en} & 中英文封面页 & 否 \\
-%     \texttt{committee} & 答辩委员会页 & 是 \\
-%     \texttt{decl} & 声明页 & 是 \\
-%     \texttt{acknowledgements} & 致谢环境 & 是 \\
+%     \texttt{committee} & \textsf{答辩委员会页} & \textsf{是} \\
+%     \texttt{decl} & \textsf{声明页} & \textsf{是} \\
+%     \texttt{acknowledgements} & \textsf{致谢环境} & \textsf{是} \\
 %     \midrule
 %     其他正文环境名 & 对应环境及其内容 & 否 \\
 % \end{longtable}
@@ -750,7 +754,7 @@
 %   \end{syntax}
 %   \tn{maketitle} 命令用于生成中英文封面。
 %   仅当文档类类型为博士学位论文时，
-%   在中文和英文封面之间会自动插入答辩relrel委员会成员。
+%   在中文和英文封面之间会自动插入答辩委员会成员。
 % \end{function}
 %
 % \begin{function}[rEXP]{\makezhtitle, \makeentitle}
@@ -851,11 +855,11 @@
 % \end{function}
 %
 % \begin{environment}{acknowledgements}
-%   \begin{syntax}
-%     |\begin{acknowledgements}|
-%       致谢
-%     |\end{acknowledgements}|
-%   \end{syntax}
+%   \begin{latexcode}
+%   \begin{acknowledgements}
+%     致谢
+%   \end{acknowledgements}
+%   \end{latexcode}
 %   |acknowledgements| 环境用于生成致谢。
 % \end{environment}
 %
@@ -3497,10 +3501,10 @@
 %   \centering
 %   \begin{tabular}{cccc}
 %     \toprule
-%       \textbf{中文名称} &
-%       \textbf{英文名称} &
-%       \textbf{符号} &
-%       \textbf{Unicode 码位} \\
+%       \textsf{中文名称} &
+%       \textsf{英文名称} &
+%       \textsf{符号} &
+%       \textsf{Unicode 码位} \\
 %     \midrule
 %       中文顿号     & Ideographic comma           & ^^^^3001 & U+3001 \\
 %       中文句号     & Ideographic full stop       & ^^^^3002 & U+3002 \\
@@ -4197,6 +4201,23 @@
 %
 % \subsection{文档层命令}
 %<@@=hustdoc>
+%
+% \begin{macro}{\PrintEnvName}
+% 将过长的环境名限制在边注宽度内。
+%    \begin{macrocode}
+\cs_new_eq:NN \@@_print_env_name:n \PrintEnvName
+\cs_set_protected:Npn \PrintEnvName #1
+	{
+		\hbox_set:Nn \l_tmpa_box { \@@_print_env_name:n {#1} }
+		\dim_compare:nNnT { \box_wd:N \l_tmpa_box } > \marginparwidth
+			{
+				\box_resize_to_wd_and_ht:Nnn \l_tmpa_box
+					{ \marginparwidth } { \box_ht:N \l_tmpa_box }
+			}
+		\box_use_drop:N \l_tmpa_box
+	}
+%    \end{macrocode}
+% \end{macro}
 %
 % \begin{macro}[no-user-doc]{\key}
 % 用于在文档中输出自定义索引的命令，主要用于键值对的键的索引。仅当索引项的父分类为 |option| 时，即用于文档类选项时，隐藏父分类。

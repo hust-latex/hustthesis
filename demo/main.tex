@@ -1,4 +1,9 @@
-\documentclass[type=doctor]{hustthesis} % 博士学位论文: doctor, 硕士学位论文: master
+\documentclass[
+  type=doctor, % 博士学位论文: doctor, 硕士学位论文: master
+  anonymous=true, % 是否启用盲审模式, true: 启用, false: 不启用
+  anonymous-list={author,student-id,supervisor,author*,supervisor*,committee,decl,acknowledgements}, % 盲审模式下隐藏的信息列表
+  anonymous-text={■■■}, % 盲审模式下隐藏的信息占位文本
+]{hustthesis}
 
 \hustsetup { % 设置之间一定不能有空行
   info =
