@@ -21,7 +21,16 @@ jobs:
       - name: Configure git safe directory
         run: git config --global --add safe.directory "${GITHUB_WORKSPACE}"
       - name: Build and package
+        id: build
+        shell: bash
         run: make github!
+      - name: Upload failed build logs
+        if: ${{ failure() && steps.build.outcome == 'failure' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: logs
+          path: |
+            ${{ vars.PACKAGE_NAME }}.log
       - name: Upload PDF artifact
         uses: actions/upload-artifact@v7
         with:
